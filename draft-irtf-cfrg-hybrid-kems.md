@@ -961,14 +961,17 @@ The following steps of the four frameworks can raise an error:
   specifies a failure case, such as rejection sampling that runs out of input.
 
 Following the convention in {{notation}}, when any of these steps raises an
-error, the hybrid `Encaps` or `Decaps` raises an error and returns no shared
-secret.  It does not invoke `KDF`, and it does not substitute a value for the
+error, the hybrid algorithm running it (`GenerateKeyPair`, `DeriveKeyPair`,
+`DecapsToEncaps`, `Encaps`, or `Decaps`) raises an error and returns no
+output.  It does not invoke `KDF`, and it does not substitute a value for the
 failed component.  `Decaps` SHOULD NOT indicate which step failed.
 
 The pseudocode in this document does not show these checks.  The rule above
-applies to every call in it: in the `Encaps` and `Decaps` algorithms of all
-four frameworks, and in the shared subroutines they call, namely `split`, the
-`expandDecapsKeyG` and `expandDecapsKeyK` functions, and the combiners.
+applies to every call in it: in the `GenerateKeyPair`, `DeriveKeyPair`,
+`DecapsToEncaps`, `Encaps`, and `Decaps` algorithms of all four frameworks,
+and in the shared subroutines they call, namely `split`, `expandDecapsKeyG`,
+`expandDecapsKeyK`, `prepareEncapsG`, `prepareDecapsG`, `prepareEncapsK`,
+`prepareDecapsK`, and the combiners.
 
 A hybrid KEM is implicitly rejecting only if both components are implicitly
 rejecting and no `Group_T` operation can fail on a ciphertext of the correct
@@ -1356,13 +1359,13 @@ query as the hybrid `Decaps` would.  Rejections come in two kinds:
   reduction, which does not know the traditional decapsulation key.  A group
   whose failures depend on secret data would need a separate analysis.
 - Rejection by a component KEM: `KEM_PQ` in all four frameworks, and `KEM_T`
-  in UK and CK.  Each reduction holds the decapsulation key of one component
-  and has a decapsulation oracle for the other.  It detects a rejection by the
-  first component by running that component's `Decaps`, and a rejection by the
-  second from the oracle.  The oracle refuses only the challenge component
-  ciphertext.  That ciphertext was honestly generated, so the component
-  rejects it only with probability bounded by the component's correctness
-  error, which adds a term to the bound.
+  in UK and CK.  For each component KEM, a reduction either holds that KEM's
+  decapsulation key, and detects rejection by running its `Decaps`, or has a
+  decapsulation oracle for it, and detects rejection from the oracle.  The
+  oracle refuses only the challenge component ciphertext.  That ciphertext was
+  honestly generated, so the component rejects it only with probability
+  bounded by the component's correctness error, which adds a term to the
+  bound.
 
 Rejection by `split`, on a ciphertext of the wrong length, depends only on the
 length and is likewise detectable.
