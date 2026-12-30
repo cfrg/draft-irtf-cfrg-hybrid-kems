@@ -1856,9 +1856,9 @@ def Decaps(dk, ct):
               <https://github.com/ProofFrog/examples/blob/main/
               applications/cfrg-hybrid-kems/REPORT-CFRG-20260722.md>.
 
-   [SS26b]    ProofFrog, "cfrg-hybrid-kems: standard-model seeded LEAK-
-              BIND, with collision events as identical-until-bad", 29
-              September 2026,
+   [SS26b]    Stebila, D., "cfrg-hybrid-kems: standard-model seeded
+              LEAK-BIND, with collision events as identical-until-bad",
+              29 September 2026,
               <https://github.com/ProofFrog/examples/pull/56>.
 
    [XWING]    "X-Wing: The Hybrid KEM You’ve Been Looking For", 2024,
