@@ -244,7 +244,8 @@ Disallowed?"
     date: 2026-09-29
     author:
       -
-        org: ProofFrog
+        ins: D. Stebila
+        name: Douglas Stebila
   XWING:
     title: "X-Wing: The Hybrid KEM You’ve Been Looking For"
     target: https://eprint.iacr.org/2024/039.pdf
