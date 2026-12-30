@@ -240,7 +240,7 @@ Disallowed?"
         name: Camryn Steckel
   SS26b:
     title: "cfrg-hybrid-kems: standard-model seeded LEAK-BIND, with collision events as identical-until-bad"
-    target: https://github.com/ProofFrog/examples/pull/56
+    target: https://github.com/ProofFrog/examples/tree/f4ebc34d0b43ec1ce69076a48c800b8d825c8389/applications/cfrg-hybrid-kems/proofs
     date: 2026-09-29
     author:
       -
@@ -1375,8 +1375,9 @@ so PRG security cannot be invoked.
 ### Binding analyses
 
 There are four hybrid KEM frameworks, and two target binding properties, so
-we need eight total analyses.  The CG and CK binding analyses additionally
-require the corresponding LEAK-BIND property of `KEM_PQ`.
+we need eight total analyses.  In the expanded format, the CG and CK binding
+analyses additionally require the corresponding LEAK-BIND property of
+`KEM_PQ`; in the seed format, only LEAK-BIND-K-CT with a single key pair does.
 None of these exact results were known; thus the following
 are results by the editorial team.  We include informal
 justifications here and defer rigorous proofs to a forthcoming paper.
@@ -1422,8 +1423,8 @@ Instead, {{CG26}} Section 4.3 observes that the binding arguments for UK
 transfer to UG essentially unmodified, since both constructions include the
 relevant ciphertexts and encapsulation keys in the KDF input; we make that
 argument concrete in the sketches below. The sketches rely on collision
-resistance of the KDF ({{security-kdfs}}), and for CG and CK, additionally on the
-corresponding LEAK-BIND property of the PQ KEM.
+resistance of the KDF ({{security-kdfs}}), and for CG and CK in the expanded
+format, additionally on the corresponding LEAK-BIND property of the PQ KEM.
 
 Two points of notation apply throughout the sketches below.  First, we
 describe the LEAK-BIND games in terms of two honestly-generated key pairs,
@@ -1505,9 +1506,7 @@ The LEAK-BIND proofs for CG are a bit more subtle than for UK; the
 main reason for this is CG's omission of the PQ KEM key and ciphertext from
 the KDF. We will show that CG still has our target LEAK-BIND properties as
 long as the underlying PQ-KEM also has the corresponding LEAK-BIND
-property. We note that our preliminary results suggest that a different proof
-strategy, which instead directly uses properties of the nominal group, may
-work here; we present the PQ-KEM route for concreteness.
+property.
 
 ##### LEAK-BIND-K-CT of CG
 
