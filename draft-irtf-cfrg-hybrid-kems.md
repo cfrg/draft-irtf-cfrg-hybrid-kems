@@ -238,6 +238,13 @@ Disallowed?"
       -
         ins: C. Steckel
         name: Camryn Steckel
+  SS26b:
+    title: "cfrg-hybrid-kems: standard-model seeded LEAK-BIND, with collision events as identical-until-bad"
+    target: https://github.com/ProofFrog/examples/pull/56
+    date: 2026-09-29
+    author:
+      -
+        org: ProofFrog
   XWING:
     title: "X-Wing: The Hybrid KEM You’ve Been Looking For"
     target: https://eprint.iacr.org/2024/039.pdf
@@ -804,9 +811,10 @@ scenarios in which an attacker has passive access to the decapsulation key and
 MAL scenarios in which an attacker can cause the victim to use a crafted
 decapsulation key.  All four frameworks provide LEAK-BIND-K-PK and
 LEAK-BIND-K-CT in either format, under different assumptions: for CG and CK
-with the shared-seed format, the known proofs model `PRG` as a random oracle
-(see {{binding-analyses}}).  The shared-seed format prevents an attacker from
-choosing component keys independently, which may provide some protection
+with the shared-seed format, the known proof of LEAK-BIND-K-CT for a single
+key pair models `PRG` as a random oracle (see {{binding-analyses}}).  The
+shared-seed format prevents an attacker from choosing component keys
+independently, which may provide some protection
 against a MAL attacker; this document does not prove MAL binding for either
 format.
 
@@ -1370,26 +1378,39 @@ we need eight total analyses.  The CG and CK binding analyses additionally
 require the corresponding LEAK-BIND property of `KEM_PQ`.
 None of these exact results were known; thus the following
 are results by the editorial team.  We include informal
-justifications here and defer rigorous proofs to a forthcoming paper.  <!--
-TODO: Also cite https://eprint.iacr.org/2025/1416.pdf which has some results
-about hybrid kem binding; unclear how they compare to ours though.-->
+justifications here and defer rigorous proofs to a forthcoming paper.
 
 The binding guarantees differ between the two decapsulation key formats of
 {{key-generation}}:
 
-- Expanded format: all eight results below hold in the standard model.
+- Expanded format: all eight results below hold in the standard model.  The
+  sketches below are written for this format.
 - Seed format, UG and UK: the results hold in the standard model.  Their
   arguments end in a KDF collision and do not use any component key, so the
   seed plays no role.
-- Seed format, CG and CK: the results hold when `PRG` is modeled as a
-  programmable random oracle {{SS26}}.  Their arguments reduce to a binding
-  property of `KEM_PQ`, and the reduction must produce a hybrid seed that
-  expands to the `KEM_PQ` key pair it was given.  PRG security does not
-  suffice, because the adversary holds the seed.  No standard-model proof is
-  known, and no attack is known.
+- Seed format, CG and CK, for LEAK-BIND-K-PK and for LEAK-BIND-K-CT with two
+  distinct key pairs: the results hold in the standard model {{SS26b}}, and
+  need no property of `KEM_PQ`.  Two honestly generated hybrid key pairs share
+  the same traditional encapsulation key `ek_T` only with negligible
+  probability, by PRG security and because independently generated traditional
+  key pairs collide only with negligible probability.  This event is fixed at
+  key generation, before the adversary sees either seed, so PRG security
+  applies to it.  When the two `ek_T` values differ, a win yields a `KDF`
+  collision, because `ek_T` is an input to `KDF`.
+- Seed format, CG and CK, for LEAK-BIND-K-CT with a single key pair: the
+  result holds when `PRG` is modeled as a programmable random oracle
+  {{SS26}}.  The argument reduces to LEAK-BIND-K-CT of `KEM_PQ`, and the
+  reduction must produce a hybrid seed that expands to the `KEM_PQ` key pair
+  it was given.  It does so by choosing a fresh hybrid seed and programming
+  `PRG` on that seed to output `seed_PQ` and a `seed_T` of its own choosing.
+  The reduction therefore needs the `KEM_PQ` game to reveal the component seed
+  `seed_PQ`, not only the expanded decapsulation key `dk_PQ`; that is, it needs
+  `KEM_PQ` to be LEAK-BIND-K-CT when its decapsulation key is in seed format.
+  PRG security does not suffice, because the adversary holds the seed.  No
+  standard-model proof is known for this case, and no attack is known.
 
-{{SS26}} gives machine-checked proofs of these results, modeling implicitly
-rejecting components.  Deriving the component key pairs from a common seed
+{{SS26}} and {{SS26b}} give machine-checked proofs of these results, modeling
+implicitly rejecting components.  Deriving the component key pairs from a common seed
 also prevents an attacker from choosing component keys independently, which
 may strengthen binding against a MAL adversary.  This document does not prove
 that.
