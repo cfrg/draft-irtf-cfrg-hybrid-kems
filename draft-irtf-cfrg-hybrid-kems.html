@@ -2369,11 +2369,17 @@ probability:<a href="#section-6.1.3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.1.3-6.1">
               <p id="section-6.1.3-6.1.1">It answers each query <code>DH(Y, z)</code> by querying <code>DH(Y, P)</code> for each preimage
-<code>P</code> of <code>z</code>, and returning whether any answer is positive.<a href="#section-6.1.3-6.1.1" class="pilcrow">¶</a></p>
+<code>P</code> of <code>z</code>, and returning whether any answer is positive.  If <code>z</code> has no
+preimage, no <code>P</code> satisfies <code>ElementToSharedSecret(P) = z</code>, so in particular
+<code>ElementToSharedSecret(Y^x) != z</code>, and it answers negatively without querying
+the oracle.<a href="#section-6.1.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.1.3-6.2">
               <p id="section-6.1.3-6.2.1">It converts the output <code>z</code> into <code>g^xy</code> by querying <code>DH(g^y, P)</code> for each
-preimage <code>P</code> of <code>z</code>, and returning the one that is accepted.<a href="#section-6.1.3-6.2.1" class="pilcrow">¶</a></p>
+preimage <code>P</code> of <code>z</code>, and returning the one that is accepted.  If <code>z</code> has no
+preimage, or no preimage is accepted, then <code>z</code> is not
+<code>ElementToSharedSecret(g^xy)</code>, so the variant attacker has failed, and the
+new attacker fails too.<a href="#section-6.1.3-6.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-6.1.3-7">The new attacker makes at most <code>k</code> times as many oracle queries, plus <code>k</code>.
@@ -2387,7 +2393,8 @@ on these, so <code>k = 1</code> and the two problems coincide.<a href="#section-
             <li class="normal" id="section-6.1.3-8.2">
               <p id="section-6.1.3-8.2.1">For P-256, P-384, and P-521 with the x-coordinate map, the preimages of <code>z</code>
 are the points <code>(z, y)</code> and <code>(z, -y)</code>, where <code>y</code> is a square root computed
-from the curve equation, so <code>k = 2</code>.<a href="#section-6.1.3-8.2.1" class="pilcrow">¶</a></p>
+from the curve equation, so <code>k = 2</code>.  If <code>z</code> is not the x-coordinate of a
+point on the curve, it has no preimage.<a href="#section-6.1.3-8.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-6.1.3-9">A group whose <code>ElementToSharedSecret</code> lacks this property needs a separate
