@@ -956,6 +956,11 @@ error, the hybrid `Encaps` or `Decaps` raises an error and returns no shared
 secret.  It does not invoke `KDF`, and it does not substitute a value for the
 failed component.  `Decaps` SHOULD NOT indicate which step failed.
 
+The pseudocode in this document does not show these checks.  The rule above
+applies to every call in it: in the `Encaps` and `Decaps` algorithms of all
+four frameworks, and in the shared subroutines they call, namely `split`, the
+`expandDecapsKeyG` and `expandDecapsKeyK` functions, and the combiners.
+
 A hybrid KEM is implicitly rejecting only if both components are implicitly
 rejecting and no `Group_T` operation can fail on a ciphertext of the correct
 length.  Otherwise, it is explicitly rejecting.  For example, a hybrid of ML-KEM
@@ -1322,13 +1327,29 @@ substantially similar to the existing peer-reviewed analyses of the CG
 {{XWING}} and UK {{GHP18}} constructions. {{COS+26}} by the editorial team
 and collaborators describes the analysis of CK in detail.
 
-The analyses of UG in {{CG26}}, CG in {{XWING}}, and UK in {{GHP18}} model a
-`Decaps` that rejects whenever either component rejects, as specified in
-{{error-handling}}.  The analysis of CK in {{COS+26}} does not model explicit
-rejection, but its reductions extend to it.  Each reduction holds the
-decapsulation key of one component and a decapsulation oracle for the other,
-so it can detect a rejection by either component and answer as the hybrid
-`Decaps` would.
+This document does not rely on the cited IND-CCA analyses modeling explicit
+rejection in the form specified in {{error-handling}}.  Their reductions
+extend to it, because every rejection that a hybrid `Decaps` can produce is
+one that the reduction can detect, and so it can answer each decapsulation
+query as the hybrid `Decaps` would.  Rejections come in two kinds:
+
+- Rejection by the nominal group, in UG and CG.  `Group_T.Exp` and
+  `Group_T.ElementToSharedSecret` fail only on conditions that depend on
+  public data ({{groups}}), such as an invalid encoding of `ct_T`.  A
+  reduction can check these conditions itself, including the SDH-based
+  reduction, which does not know the traditional decapsulation key.  A group
+  whose failures depend on secret data would need a separate analysis.
+- Rejection by a component KEM: `KEM_PQ` in all four frameworks, and `KEM_T`
+  in UK and CK.  Each reduction holds the decapsulation key of one component
+  and has a decapsulation oracle for the other.  It detects a rejection by the
+  first component by running that component's `Decaps`, and a rejection by the
+  second from the oracle.  The oracle refuses only the challenge component
+  ciphertext.  That ciphertext was honestly generated, so the component
+  rejects it only with probability bounded by the component's correctness
+  error, which adds a term to the bound.
+
+Rejection by `split`, on a ciphertext of the wrong length, depends only on the
+length and is likewise detectable.
 
 Therefore all four hybrid KEMs in this document are IND-CCA when instantiated
 with cryptographic components that meet the security requirements described
