@@ -1072,9 +1072,15 @@ attacker against the strong Diffie-Hellman problem with the same success
 probability:
 
 - It answers each query `DH(Y, z)` by querying `DH(Y, P)` for each preimage
-  `P` of `z`, and returning whether any answer is positive.
+  `P` of `z`, and returning whether any answer is positive.  If `z` has no
+  preimage, no `P` satisfies `ElementToSharedSecret(P) = z`, so in particular
+  `ElementToSharedSecret(Y^x) != z`, and it answers negatively without querying
+  the oracle.
 - It converts the output `z` into `g^xy` by querying `DH(g^y, P)` for each
-  preimage `P` of `z`, and returning the one that is accepted.
+  preimage `P` of `z`, and returning the one that is accepted.  If `z` has no
+  preimage, or no preimage is accepted, then `z` is not
+  `ElementToSharedSecret(g^xy)`, so the variant attacker has failed, and the
+  new attacker fails too.
 
 The new attacker makes at most `k` times as many oracle queries, plus `k`.
 The groups above satisfy this property:
@@ -1084,7 +1090,8 @@ The groups above satisfy this property:
   on these, so `k = 1` and the two problems coincide.
 - For P-256, P-384, and P-521 with the x-coordinate map, the preimages of `z`
   are the points `(z, y)` and `(z, -y)`, where `y` is a square root computed
-  from the curve equation, so `k = 2`.
+  from the curve equation, so `k = 2`.  If `z` is not the x-coordinate of a
+  point on the curve, it has no preimage.
 
 A group whose `ElementToSharedSecret` lacks this property needs a separate
 argument that the variant is hard.
