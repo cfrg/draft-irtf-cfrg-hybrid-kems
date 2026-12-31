@@ -1050,7 +1050,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Connolly, et al.</td>
-<td class="center">Expires 3 July 2027</td>
+<td class="center">Expires 4 July 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1063,12 +1063,12 @@ svg {
 <dd class="internet-draft">draft-irtf-cfrg-hybrid-kems-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-30" class="published">30 December 2026</time>
+<time datetime="2026-12-31" class="published">31 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-07-03">3 July 2027</time></dd>
+<dd class="expires"><time datetime="2027-07-04">4 July 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1125,7 +1125,7 @@ underlying algorithms are secure.<a href="#section-abstract-1" class="pilcrow">�
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 3 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 4 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -2061,9 +2061,10 @@ scenarios in which an attacker has passive access to the decapsulation key and
 MAL scenarios in which an attacker can cause the victim to use a crafted
 decapsulation key.  All four frameworks provide LEAK-BIND-K-PK and
 LEAK-BIND-K-CT in either format, under different assumptions: for CG and CK
-with the shared-seed format, the known proofs model <code>PRG</code> as a random oracle
-(see <a href="#binding-analyses" class="auto internal xref">Section 6.4.2</a>).  The shared-seed format prevents an attacker from
-choosing component keys independently, which may provide some protection
+with the shared-seed format, the known proof of LEAK-BIND-K-CT for a single
+key pair models <code>PRG</code> as a random oracle (see <a href="#binding-analyses" class="auto internal xref">Section 6.4.2</a>).  The
+shared-seed format prevents an attacker from choosing component keys
+independently, which may provide some protection
 against a MAL attacker; this document does not prove MAL binding for either
 format.<a href="#section-5.2-9" class="pilcrow">¶</a></p>
 <p id="section-5.2-10">Allowing for separate private key generation and handling also introduces a
@@ -2715,8 +2716,9 @@ so PRG security cannot be invoked.<a href="#section-6.4.1-12" class="pilcrow">¶
 <a href="#section-6.4.2" class="section-number selfRef">6.4.2. </a><a href="#name-binding-analyses" class="section-name selfRef">Binding analyses</a>
           </h4>
 <p id="section-6.4.2-1">There are four hybrid KEM frameworks, and two target binding properties, so
-we need eight total analyses.  The CG and CK binding analyses additionally
-require the corresponding LEAK-BIND property of <code>KEM_PQ</code>.
+we need eight total analyses.  In the expanded format, the CG and CK binding
+analyses additionally require the corresponding LEAK-BIND property of
+<code>KEM_PQ</code>; in the seed format, only LEAK-BIND-K-CT with a single key pair does.
 None of these exact results were known; thus the following
 are results by the editorial team.  We include informal
 justifications here and defer rigorous proofs to a forthcoming paper.<a href="#section-6.4.2-1" class="pilcrow">¶</a></p>
@@ -2724,7 +2726,8 @@ justifications here and defer rigorous proofs to a forthcoming paper.<a href="#s
 <a href="#key-generation" class="auto internal xref">Section 5.2</a>:<a href="#section-6.4.2-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6.4.2-3.1">
-              <p id="section-6.4.2-3.1.1">Expanded format: all eight results below hold in the standard model.<a href="#section-6.4.2-3.1.1" class="pilcrow">¶</a></p>
+              <p id="section-6.4.2-3.1.1">Expanded format: all eight results below hold in the standard model.  The
+sketches below are written for this format.<a href="#section-6.4.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.4.2-3.2">
               <p id="section-6.4.2-3.2.1">Seed format, UG and UK: the results hold in the standard model.  Their
@@ -2732,16 +2735,32 @@ arguments end in a KDF collision and do not use any component key, so the
 seed plays no role.<a href="#section-6.4.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6.4.2-3.3">
-              <p id="section-6.4.2-3.3.1">Seed format, CG and CK: the results hold when <code>PRG</code> is modeled as a
-programmable random oracle <span>[<a href="#SS26" class="cite xref">SS26</a>]</span>.  Their arguments reduce to a binding
-property of <code>KEM_PQ</code>, and the reduction must produce a hybrid seed that
-expands to the <code>KEM_PQ</code> key pair it was given.  PRG security does not
-suffice, because the adversary holds the seed.  No standard-model proof is
-known, and no attack is known.<a href="#section-6.4.2-3.3.1" class="pilcrow">¶</a></p>
+              <p id="section-6.4.2-3.3.1">Seed format, CG and CK, for LEAK-BIND-K-PK and for LEAK-BIND-K-CT with two
+distinct key pairs: the results hold in the standard model <span>[<a href="#SS26b" class="cite xref">SS26b</a>]</span>, and
+need no property of <code>KEM_PQ</code>.  Two honestly generated hybrid key pairs share
+the same traditional encapsulation key <code>ek_T</code> only with negligible
+probability, by PRG security and because independently generated traditional
+key pairs collide only with negligible probability.  This event is fixed at
+key generation, before the adversary sees either seed, so PRG security
+applies to it.  When the two <code>ek_T</code> values differ, a win yields a <code>KDF</code>
+collision, because <code>ek_T</code> is an input to <code>KDF</code>.<a href="#section-6.4.2-3.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-6.4.2-3.4">
+              <p id="section-6.4.2-3.4.1">Seed format, CG and CK, for LEAK-BIND-K-CT with a single key pair: the
+result holds when <code>PRG</code> is modeled as a programmable random oracle
+<span>[<a href="#SS26" class="cite xref">SS26</a>]</span>.  The argument reduces to LEAK-BIND-K-CT of <code>KEM_PQ</code>, and the
+reduction must produce a hybrid seed that expands to the <code>KEM_PQ</code> key pair
+it was given.  It does so by choosing a fresh hybrid seed and programming
+<code>PRG</code> on that seed to output <code>seed_PQ</code> and a <code>seed_T</code> of its own choosing.
+The reduction therefore needs the <code>KEM_PQ</code> game to reveal the component seed
+<code>seed_PQ</code>, not only the expanded decapsulation key <code>dk_PQ</code>; that is, it needs
+<code>KEM_PQ</code> to be LEAK-BIND-K-CT when its decapsulation key is in seed format.
+PRG security does not suffice, because the adversary holds the seed.  No
+standard-model proof is known for this case, and no attack is known.<a href="#section-6.4.2-3.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-6.4.2-4"><span>[<a href="#SS26" class="cite xref">SS26</a>]</span> gives machine-checked proofs of these results, modeling implicitly
-rejecting components.  Deriving the component key pairs from a common seed
+<p id="section-6.4.2-4"><span>[<a href="#SS26" class="cite xref">SS26</a>]</span> and <span>[<a href="#SS26b" class="cite xref">SS26b</a>]</span> give machine-checked proofs of these results, modeling
+implicitly rejecting components.  Deriving the component key pairs from a common seed
 also prevents an attacker from choosing component keys independently, which
 may strengthen binding against a MAL adversary.  This document does not prove
 that.<a href="#section-6.4.2-4" class="pilcrow">¶</a></p>
@@ -2751,8 +2770,8 @@ Instead, <span>[<a href="#CG26" class="cite xref">CG26</a>]</span> Section 4.3 o
 transfer to UG essentially unmodified, since both constructions include the
 relevant ciphertexts and encapsulation keys in the KDF input; we make that
 argument concrete in the sketches below. The sketches rely on collision
-resistance of the KDF (<a href="#security-kdfs" class="auto internal xref">Section 6.1.5</a>), and for CG and CK, additionally on the
-corresponding LEAK-BIND property of the PQ KEM.<a href="#section-6.4.2-5" class="pilcrow">¶</a></p>
+resistance of the KDF (<a href="#security-kdfs" class="auto internal xref">Section 6.1.5</a>), and for CG and CK in the expanded
+format, additionally on the corresponding LEAK-BIND property of the PQ KEM.<a href="#section-6.4.2-5" class="pilcrow">¶</a></p>
 <p id="section-6.4.2-6">Two points of notation apply throughout the sketches below.  First, we
 describe the LEAK-BIND games in terms of two honestly-generated key pairs,
 following the formalization of <span>[<a href="#CDM23" class="cite xref">CDM23</a>]</span> (Figure 5).  In that game the
@@ -2856,9 +2875,7 @@ collide the KDF.<a href="#section-6.4.2.2.2-2" class="pilcrow">¶</a></p>
 main reason for this is CG's omission of the PQ KEM key and ciphertext from
 the KDF. We will show that CG still has our target LEAK-BIND properties as
 long as the underlying PQ-KEM also has the corresponding LEAK-BIND
-property. We note that our preliminary results suggest that a different proof
-strategy, which instead directly uses properties of the nominal group, may
-work here; we present the PQ-KEM route for concreteness.<a href="#section-6.4.2.3-1" class="pilcrow">¶</a></p>
+property.<a href="#section-6.4.2.3-1" class="pilcrow">¶</a></p>
 <div id="leak-bind-k-ct-of-cg">
 <section id="section-6.4.2.3.1">
               <h6 id="name-leak-bind-k-ct-of-cg">
@@ -3295,6 +3312,10 @@ proofs in the literature, and a complication deemed unnecessary<a href="#section
 <dt id="SS26">[SS26]</dt>
         <dd>
 <span class="refAuthor">Stebila, D.</span> and <span class="refAuthor">C. Steckel</span>, <span class="refTitle">"A machine-checked analysis of the four hybrid KEM combiners of draft-irtf-cfrg-hybrid-kems"</span>, <time datetime="2026-07-22" class="refDate">22 July 2026</time>, <span>&lt;<a href="https://github.com/ProofFrog/examples/blob/main/applications/cfrg-hybrid-kems/REPORT-CFRG-20260722.md">https://github.com/ProofFrog/examples/blob/main/applications/cfrg-hybrid-kems/REPORT-CFRG-20260722.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SS26b">[SS26b]</dt>
+        <dd>
+<span class="refAuthor">Stebila, D.</span>, <span class="refTitle">"cfrg-hybrid-kems: standard-model seeded LEAK-BIND, with collision events as identical-until-bad"</span>, <time datetime="2026-09-29" class="refDate">29 September 2026</time>, <span>&lt;<a href="https://github.com/ProofFrog/examples/tree/f4ebc34d0b43ec1ce69076a48c800b8d825c8389/applications/cfrg-hybrid-kems/proofs">https://github.com/ProofFrog/examples/tree/f4ebc34d0b43ec1ce69076a48c800b8d825c8389/applications/cfrg-hybrid-kems/proofs</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="XWING">[XWING]</dt>
         <dd>
