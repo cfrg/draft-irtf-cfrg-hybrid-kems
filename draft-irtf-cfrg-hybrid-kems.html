@@ -2244,14 +2244,21 @@ specifies a failure case, such as rejection sampling that runs out of input.<a h
 </li>
         </ul>
 <p id="section-5.7-3">Following the convention in <a href="#notation" class="auto internal xref">Section 3</a>, when any of these steps raises an
-error, the hybrid <code>Encaps</code> or <code>Decaps</code> raises an error and returns no shared
-secret.  It does not invoke <code>KDF</code>, and it does not substitute a value for the
+error, the hybrid algorithm running it (<code>GenerateKeyPair</code>, <code>DeriveKeyPair</code>,
+<code>DecapsToEncaps</code>, <code>Encaps</code>, or <code>Decaps</code>) raises an error and returns no
+output.  It does not invoke <code>KDF</code>, and it does not substitute a value for the
 failed component.  <code>Decaps</code> <span class="bcp14">SHOULD NOT</span> indicate which step failed.<a href="#section-5.7-3" class="pilcrow">¶</a></p>
-<p id="section-5.7-4">A hybrid KEM is implicitly rejecting only if both components are implicitly
+<p id="section-5.7-4">The pseudocode in this document does not show these checks.  The rule above
+applies to every call in it: in the <code>GenerateKeyPair</code>, <code>DeriveKeyPair</code>,
+<code>DecapsToEncaps</code>, <code>Encaps</code>, and <code>Decaps</code> algorithms of all four frameworks,
+and in the shared subroutines they call, namely <code>split</code>, <code>expandDecapsKeyG</code>,
+<code>expandDecapsKeyK</code>, <code>prepareEncapsG</code>, <code>prepareDecapsG</code>, <code>prepareEncapsK</code>,
+<code>prepareDecapsK</code>, and the combiners.<a href="#section-5.7-4" class="pilcrow">¶</a></p>
+<p id="section-5.7-5">A hybrid KEM is implicitly rejecting only if both components are implicitly
 rejecting and no <code>Group_T</code> operation can fail on a ciphertext of the correct
 length.  Otherwise, it is explicitly rejecting.  For example, a hybrid of ML-KEM
 with a group that rejects the all-zero X25519 output is explicitly rejecting,
-even though ML-KEM is implicitly rejecting.<a href="#section-5.7-4" class="pilcrow">¶</a></p>
+even though ML-KEM is implicitly rejecting.<a href="#section-5.7-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2677,18 +2684,38 @@ security of the PQ KEM holds.  Both are technically novel but are
 substantially similar to the existing peer-reviewed analyses of the CG
 <span>[<a href="#XWING" class="cite xref">XWING</a>]</span> and UK <span>[<a href="#GHP18" class="cite xref">GHP18</a>]</span> constructions. <span>[<a href="#COS_26" class="cite xref">COS_26</a>]</span> by the editorial team
 and collaborators describes the analysis of CK in detail.<a href="#section-6.4.1-9" class="pilcrow">¶</a></p>
-<p id="section-6.4.1-10">The analyses of UG in <span>[<a href="#CG26" class="cite xref">CG26</a>]</span>, CG in <span>[<a href="#XWING" class="cite xref">XWING</a>]</span>, and UK in <span>[<a href="#GHP18" class="cite xref">GHP18</a>]</span> model a
-<code>Decaps</code> that rejects whenever either component rejects, as specified in
-<a href="#error-handling" class="auto internal xref">Section 5.7</a>.  The analysis of CK in <span>[<a href="#COS_26" class="cite xref">COS_26</a>]</span> does not model explicit
-rejection, but its reductions extend to it.  Each reduction holds the
-decapsulation key of one component and a decapsulation oracle for the other,
-so it can detect a rejection by either component and answer as the hybrid
-<code>Decaps</code> would.<a href="#section-6.4.1-10" class="pilcrow">¶</a></p>
-<p id="section-6.4.1-11">Therefore all four hybrid KEMs in this document are IND-CCA when instantiated
+<p id="section-6.4.1-10">This document does not rely on the cited IND-CCA analyses modeling explicit
+rejection in the form specified in <a href="#error-handling" class="auto internal xref">Section 5.7</a>.  Their reductions
+extend to it, because every rejection that a hybrid <code>Decaps</code> can produce is
+one that the reduction can detect, and so it can answer each decapsulation
+query as the hybrid <code>Decaps</code> would.  Rejections come in two kinds:<a href="#section-6.4.1-10" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6.4.1-11.1">
+              <p id="section-6.4.1-11.1.1">Rejection by the nominal group, in UG and CG.  <code>Group_T.Exp</code> and
+<code>Group_T.ElementToSharedSecret</code> fail only on conditions that depend on
+public data (<a href="#groups" class="auto internal xref">Section 4.2</a>), such as an invalid encoding of <code>ct_T</code>.  A
+reduction can check these conditions itself, including the SDH-based
+reduction, which does not know the traditional decapsulation key.  A group
+whose failures depend on secret data would need a separate analysis.<a href="#section-6.4.1-11.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-6.4.1-11.2">
+              <p id="section-6.4.1-11.2.1">Rejection by a component KEM: <code>KEM_PQ</code> in all four frameworks, and <code>KEM_T</code>
+in UK and CK.  For each component KEM, a reduction either holds that KEM's
+decapsulation key, and detects rejection by running its <code>Decaps</code>, or has a
+decapsulation oracle for it, and detects rejection from the oracle.  The
+oracle refuses only the challenge component ciphertext.  That ciphertext was
+honestly generated, so the component rejects it only with probability
+bounded by the component's correctness error, which adds a term to the
+bound.<a href="#section-6.4.1-11.2.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-6.4.1-12">Rejection by <code>split</code>, on a ciphertext of the wrong length, depends only on the
+length and is likewise detectable.<a href="#section-6.4.1-12" class="pilcrow">¶</a></p>
+<p id="section-6.4.1-13">Therefore all four hybrid KEMs in this document are IND-CCA when instantiated
 with cryptographic components that meet the security requirements described
 above. Any changes to the algorithms, including key generation/derivation,
-are not guaranteed to produce secure results.<a href="#section-6.4.1-11" class="pilcrow">¶</a></p>
-<p id="section-6.4.1-12">The IND-CCA analyses of UG in <span>[<a href="#CG26" class="cite xref">CG26</a>]</span>, CG in <span>[<a href="#XWING" class="cite xref">XWING</a>]</span>, and CK in <span>[<a href="#COS_26" class="cite xref">COS_26</a>]</span>
+are not guaranteed to produce secure results.<a href="#section-6.4.1-13" class="pilcrow">¶</a></p>
+<p id="section-6.4.1-14">The IND-CCA analyses of UG in <span>[<a href="#CG26" class="cite xref">CG26</a>]</span>, CG in <span>[<a href="#XWING" class="cite xref">XWING</a>]</span>, and CK in <span>[<a href="#COS_26" class="cite xref">COS_26</a>]</span>
 all model component key generation as sampling the two component key pairs
 independently, whereas the default key generation in this document derives both
 component key pairs from a single seed via the PRG (<a href="#key-generation" class="auto internal xref">Section 5.2</a>). This
@@ -2707,7 +2734,7 @@ computationally close to <code>GenerateKeyPair</code>. This argument needs the s
 is in the IND-CCA game.  It does not apply to the LEAK-BIND games of
 <a href="#binding-analyses" class="auto internal xref">Section 6.4.2</a>, which give the adversary the decapsulation key.  When
 the decapsulation key is the seed, the adversary can recompute the PRG output,
-so PRG security cannot be invoked.<a href="#section-6.4.1-12" class="pilcrow">¶</a></p>
+so PRG security cannot be invoked.<a href="#section-6.4.1-14" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="binding-analyses">
